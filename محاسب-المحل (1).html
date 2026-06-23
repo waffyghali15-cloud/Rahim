@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>محاسب المحل</title>
+<style>
+/* ════════════════════════════════════════════
+   محاسب المحل — هوية بصرية مستقلة
+   خلفية ليلية + نحاسي ذهبي (لون الأجهزة المعدنية)
+   100% Offline — لا أي اعتماد خارجي
+════════════════════════════════════════════ */
+:root{
+  --bg:#0a0e14;
+  --s1:#131a24;
+  --s2:#1b2330;
+  --line:rgba(245,166,35,0.12);
+  --line2:rgba(245,166,35,0.28);
+  --gold:#f5a623;
+  --gold-dim:#c9851a;
+  --teal:#5eead4;
+  --rose:#fb7185;
+  --violet:#a78bfa;
+  --tx:#eef1f5;
+  --mu:#6b7785;
+  --mu2:#97a3b2;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:system-ui,'Segoe UI',Tahoma,'Arial Unicode MS',Arial,sans-serif;
+  background:var(--bg);color:var(--tx);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 65% 35% at 88% 0%, rgba(245,166,35,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 45% 45% at 0% 95%, rgba(94,234,212,0.04) 0%, transparent 55%);
+}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;}
+
+/* ═══ HEADER ═══ */
+.hdr{
+  background:rgba(19,26,36,0.97);border-bottom:1px solid var(--line);
+  padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(145deg,var(--gold),var(--gold-dim));
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:900;color:#1a1206;
+  box-shadow:0 3px 10px rgba(245,166,35,0.25);
+}
+.brand-text{line-height:1.15;}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:.2px;}
+.brand-tag{font-size:9.5px;color:var(--mu);font-weight:600;letter-spacing:.4px;}
+.hdr-actions{display:flex;gap:6px;}
+.hicon{
+  background:rgba(245,166,35,0.06);border:1px solid var(--line);
+  color:var(--gold);width:34px;height:34px;border-radius:9px;
+  cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.hicon:active{transform:scale(.93);background:rgba(245,166,35,0.16);}
+
+/* ═══ TODAY STRIP — العنصر المميز ═══ */
+.today-strip{
+  background:linear-gradient(135deg,#161d27,#10151d);
+  border-bottom:1px solid var(--line);
+  padding:11px 16px;flex-shrink:0;
+  display:flex;align-items:center;gap:14px;
+}
+.today-label{font-size:10.5px;color:var(--mu);font-weight:700;white-space:nowrap;}
+.today-figs{display:flex;gap:16px;flex:1;overflow-x:auto;}
+.tf{text-align:center;white-space:nowrap;}
+.tf-lbl{font-size:9px;color:var(--mu);font-weight:600;margin-bottom:1px;}
+.tf-val{font-size:15px;font-weight:900;}
+.tf.net .tf-val{color:var(--teal);}
+.tf.sales .tf-val{color:var(--gold);}
+.tf.exp .tf-val{color:var(--rose);}
+
+/* ═══ CONTENT ═══ */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 78px;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-thumb{background:rgba(107,119,133,0.3);border-radius:2px;}
+
+/* ═══ NAV ═══ */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;height:62px;
+  background:rgba(10,14,20,0.98);border-top:1px solid var(--line);
+  display:flex;z-index:400;
+}
+.ni{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:var(--mu);cursor:pointer;font-size:9.5px;font-weight:700;
+  transition:all .18s;position:relative;
+}
+.ni.active{color:var(--gold);}
+.ni.active::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;background:var(--gold);border-radius:0 0 3px 3px;}
+.ni-ico{font-size:19px;}
+
+/* ═══ SECTIONS ═══ */
+.sec{display:none;}
+.sec.active{display:block;animation:fu .25s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.ptitle{font-size:18px;font-weight:900;margin-bottom:4px;color:var(--tx);}
+.psub{font-size:11.5px;color:var(--mu);margin-bottom:16px;}
+
+/* ═══ STAT CARDS ═══ */
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.stat-row.three{grid-template-columns:repeat(3,1fr);}
+.stat{
+  background:var(--s1);border:1px solid var(--line);border-radius:13px;
+  padding:13px 12px;position:relative;overflow:hidden;
+}
+.stat::after{content:'';position:absolute;top:-14px;left:-14px;width:56px;height:56px;border-radius:50%;filter:blur(22px);opacity:.3;}
+.stat.gold::after{background:var(--gold);} .stat.teal::after{background:var(--teal);}
+.stat.rose::after{background:var(--rose);} .stat.violet::after{background:var(--violet);}
+.stat-lbl{font-size:10px;color:var(--mu);font-weight:700;margin-bottom:5px;}
+.stat-val{font-size:18px;font-weight:900;}
+.stat.gold .stat-val{color:var(--gold);} .stat.teal .stat-val{color:var(--teal);}
+.stat.rose .stat-val{color:var(--rose);} .stat.violet .stat-val{color:var(--violet);}
+
+/* ═══ SEGMENT TOGGLE ═══ */
+.seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:14px;gap:3px;}
+.seg-btn{
+  flex:1;padding:9px;border:none;background:transparent;color:var(--mu);
+  font-size:12.5px;font-weight:800;cursor:pointer;border-radius:8px;font-family:inherit;
+  transition:all .2s;
+}
+.seg-btn.active{background:var(--gold);color:#1a1206;}
+
+/* ═══ FORM CARD ═══ */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;}
+.card-title{font-size:13.5px;font-weight:800;color:var(--mu2);margin-bottom:13px;display:flex;align-items:center;gap:6px;}
+
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--mu2);margin-bottom:6px;}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:11px 13px;background:rgba(10,14,20,0.7);
+  border:1px solid var(--line);border-radius:10px;color:var(--tx);
+  font-family:inherit;font-size:14px;transition:all .18s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,166,35,0.1);
+}
+.fg select option{background:#131a24;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.form-row.three{grid-template-columns:1fr 1fr 1fr;}
+
+/* profit preview */
+.calc-box{
+  background:rgba(94,234,212,0.06);border:1px solid rgba(94,234,212,0.18);
+  border-radius:11px;padding:11px 14px;margin-top:4px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.calc-lbl{font-size:11.5px;color:var(--teal);font-weight:700;}
+.calc-val{font-size:18px;font-weight:900;color:var(--teal);}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px;border:none;border-radius:12px;font-family:inherit;
+  font-size:14px;font-weight:800;cursor:pointer;width:100%;transition:all .2s;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#1a1206;box-shadow:0 5px 16px rgba(245,166,35,0.22);}
+.btn-teal{background:linear-gradient(135deg,#14b8a6,#5eead4);color:#06241f;box-shadow:0 5px 16px rgba(94,234,212,0.18);}
+.btn-rose{background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff;box-shadow:0 5px 16px rgba(251,113,133,0.18);}
+.btn-ghost{background:rgba(107,119,133,0.1);border:1px solid rgba(107,119,133,0.2);color:var(--mu2);}
+.btn:active{transform:scale(.98);}
+.btn-sm{padding:8px 14px;font-size:12px;width:auto;border-radius:9px;}
+
+/* ═══ CATEGORY GRID ═══ */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.cat-card{
+  background:var(--s1);border:1px solid var(--line);border-radius:12px;
+  padding:11px 6px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.cat-card:active{transform:scale(.95);border-color:var(--gold-dim);}
+.cat-em{font-size:24px;display:block;margin-bottom:5px;}
+.cat-nm{font-size:10px;font-weight:700;line-height:1.25;margin-bottom:2px;}
+.cat-ct{font-size:9px;color:var(--mu);}
+
+/* ═══ PRODUCT LIST ═══ */
+.filter-row{display:flex;gap:7px;margin-bottom:11px;}
+.fsel{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:12px;cursor:pointer;}
+.fsel option{background:#131a24;}
+.search-inp{width:100%;padding:11px 13px;background:var(--s1);border:1px solid var(--line);border-radius:11px;color:var(--tx);font-family:inherit;font-size:13px;margin-bottom:11px;}
+.search-inp:focus{outline:none;border-color:var(--gold);}
+
+.plist{display:flex;flex-direction:column;gap:8px;}
+.pitem{background:var(--s1);border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;align-items:center;gap:10px;}
+.pitem-em{font-size:24px;min-width:36px;text-align:center;}
+.pitem-info{flex:1;min-width:0;}
+.pitem-nm{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pitem-cat{font-size:9.5px;color:var(--mu);margin-top:1px;}
+.pitem-qty{font-size:11px;font-weight:700;margin-top:3px;}
+.pitem-qty.ok{color:var(--teal);} .pitem-qty.low{color:var(--gold);} .pitem-qty.out{color:var(--rose);}
+.pitem-prices{text-align:left;min-width:78px;}
+.pitem-cost{font-size:9.5px;color:var(--mu);}
+.pitem-sell{font-size:14px;font-weight:900;color:var(--gold);}
+.pitem-margin{font-size:9.5px;color:var(--teal);}
+.pitem-acts{display:flex;flex-direction:column;gap:5px;}
+.ab{border:none;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s;}
+.ab-e{background:rgba(245,166,35,0.1);color:var(--gold);}
+.ab-d{background:rgba(251,113,133,0.1);color:var(--rose);}
+.ab-e:active{background:var(--gold);color:#1a1206;}
+.ab-d:active{background:var(--rose);color:#fff;}
+
+/* ═══ SALE BUILDER ═══ */
+.search-results{
+  background:rgba(10,14,20,0.96);border:1px solid var(--line2);border-radius:11px;
+  margin-bottom:11px;max-height:220px;overflow-y:auto;display:none;
+}
+.sr-item{padding:11px 13px;cursor:pointer;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(107,119,133,0.1);transition:background .15s;}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:active{background:rgba(245,166,35,0.08);}
+.sr-em{font-size:21px;}
+.sr-info{flex:1;}
+.sr-nm{font-size:13px;font-weight:700;}
+.sr-meta{font-size:10px;color:var(--mu);}
+.sr-price{font-size:13px;font-weight:800;color:var(--gold);}
+
+.cart-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:11px;}
+.cart-row{background:rgba(10,14,20,0.55);border:1px solid rgba(245,166,35,0.1);border-radius:11px;padding:11px;}
+.cr-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.cr-em{font-size:19px;}
+.cr-nm{font-size:12.5px;font-weight:700;flex:1;}
+.cr-del{background:rgba(251,113,133,0.15);color:var(--rose);border:none;border-radius:6px;padding:3px 9px;font-size:13px;cursor:pointer;}
+.cr-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.cr-field label{font-size:9px;color:var(--mu);display:block;margin-bottom:3px;}
+.cr-field input{width:100%;padding:7px 8px;background:rgba(10,14,20,0.9);border:1px solid var(--line);border-radius:8px;color:var(--tx);font-size:12px;font-family:inherit;}
+.cr-field input:focus{outline:none;border-color:var(--gold);}
+.cr-profit{font-size:10.5px;color:var(--teal);font-weight:700;margin-top:5px;}
+
+.totals-bar{
+  background:rgba(245,166,35,0.07);border:1px solid rgba(245,166,35,0.2);
+  border-radius:12px;padding:13px 15px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tb-col{text-align:center;flex:1;}
+.tb-lbl{font-size:9.5px;color:var(--mu);font-weight:700;}
+.tb-val{font-size:16px;font-weight:900;}
+
+/* ═══ FREE-FORM SALE ═══ */
+.freeform-note{
+  background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.18);
+  border-radius:10px;padding:10px 13px;margin-bottom:12px;
+  font-size:11.5px;color:var(--violet);line-height:1.6;
+}
+
+/* ═══ TRANSACTION LIST (sales/expenses log) ═══ */
+.tx-card{background:var(--s1);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden;}
+.tx-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.tx-ico{
+  width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.tx-ico.sale{background:rgba(245,166,35,0.12);}
+.tx-ico.exp{background:rgba(251,113,133,0.12);}
+.tx-info{flex:1;min-width:0;}
+.tx-note{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-date{font-size:10px;color:var(--mu);}
+.tx-amt{text-align:left;}
+.tx-val{font-size:14.5px;font-weight:900;}
+.tx-val.sale{color:var(--gold);}
+.tx-val.exp{color:var(--rose);}
+.tx-sub{font-size:9.5px;color:var(--mu);}
+.tx-arrow{color:var(--mu);font-size:12px;transition:transform .2s;}
+.tx-arrow.open{transform:rotate(180deg);}
+.tx-body{display:none;padding:0 14px 12px;}
+.tx-body.open{display:block;}
+.tx-item{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(107,119,133,0.07);font-size:11.5px;}
+.tx-item:last-child{border-bottom:none;}
+
+/* ═══ EXPENSE CATEGORIES ═══ */
+.exp-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px;}
+.exp-cat{background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:9px 4px;text-align:center;cursor:pointer;transition:all .2s;}
+.exp-cat.sel{border-color:var(--rose);background:rgba(251,113,133,0.08);}
+.exp-cat-em{font-size:20px;display:block;margin-bottom:3px;}
+.exp-cat-nm{font-size:9px;font-weight:700;line-height:1.2;}
+
+/* ═══ DAY SELECTOR ═══ */
+.day-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;}
+.day-btn{background:rgba(245,166,35,0.08);border:1px solid var(--line);color:var(--gold);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.day-label{flex:1;text-align:center;font-size:13.5px;font-weight:800;}
+.day-sub{font-size:10px;color:var(--mu);text-align:center;}
+
+/* ═══ EMPTY ═══ */
+.empty{text-align:center;padding:38px 16px;color:var(--mu);}
+.empty-ico{font-size:42px;margin-bottom:10px;opacity:.4;}
+.empty-txt{font-size:12.5px;}
+
+/* ═══ MODAL ═══ */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:600;align-items:center;justify-content:center;}
+.mo.active{display:flex;animation:fi .18s ease;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.md{background:var(--s1);border:1px solid var(--line2);border-radius:18px;padding:18px;width:92%;max-width:440px;max-height:88vh;overflow-y:auto;animation:su .25s ease;box-shadow:0 24px 60px rgba(0,0,0,0.55);}
+@keyframes su{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+.md-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+.md-title{font-size:16px;font-weight:900;}
+.md-x{background:none;border:none;color:var(--mu);font-size:21px;cursor:pointer;}
+
+.divider{height:1px;background:var(--line);margin:13px 0;}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:30px;font-size:12px;font-weight:800;z-index:900;white-space:nowrap;pointer-events:none;animation:ta .25s ease;box-shadow:0 7px 20px rgba(0,0,0,0.35);}
+.tok{background:linear-gradient(135deg,#14b8a6,#5eead4);color:#06241f;}
+.terr{background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff;}
+@keyframes ta{from{opacity:0;transform:translateX(-50%) translateY(14px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+
+/* ═══ MINI CHART ═══ */
+.chart-box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;}
+.chart-lbl{font-size:12px;font-weight:700;color:var(--mu2);margin-bottom:11px;}
+canvas.ch{width:100%!important;display:block;}
+
+.mb10{margin-bottom:10px;}
+.mt8{margin-top:8px;}
+.flex-gap{display:flex;gap:8px;}
+.flex-gap .btn{flex:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="brand">
+    <div class="brand-mark">م</div>
+    <div class="brand-text">
+      <div class="brand-name">محاسب المحل</div>
+      <div class="brand-tag">⚡ أوف لاين بالكامل</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="hicon" onclick="openModal('moBackup')" title="نسخ احتياطي">💾</button>
+  </div>
+</div>
+
+<!-- TODAY STRIP -->
+<div class="today-strip">
+  <span class="today-label">اليوم</span>
+  <div class="today-figs">
+    <div class="tf sales"><div class="tf-lbl">مبيعات</div><div class="tf-val" id="ts-sales">0</div></div>
+    <div class="tf exp"><div class="tf-lbl">مصاريف</div><div class="tf-val" id="ts-exp">0</div></div>
+    <div class="tf net"><div class="tf-lbl">الصافي</div><div class="tf-val" id="ts-net">0</div></div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ══════ HOME ══════ -->
+<div id="sec-home" class="sec active">
+  <div class="ptitle">📊 نظرة عامة</div>
+  <div class="psub">ملخص أداء المحل</div>
+
+  <div class="stat-row">
+    <div class="stat gold"><div class="stat-lbl">إجمالي المبيعات</div><div class="stat-val" id="h-sales">0 ₪</div></div>
+    <div class="stat teal"><div class="stat-lbl">صافي الربح</div><div class="stat-val" id="h-profit">0 ₪</div></div>
+    <div class="stat rose"><div class="stat-lbl">إجمالي المصاريف</div><div class="stat-val" id="h-exp">0 ₪</div></div>
+    <div class="stat violet"><div class="stat-lbl">قيمة المخزون</div><div class="stat-val" id="h-inv">0 ₪</div></div>
+  </div>
+
+  <div id="lowStockBar" style="display:none;background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.22);border-radius:11px;padding:11px 14px;margin-bottom:13px;font-size:12px;font-weight:700;color:var(--gold);cursor:pointer;" onclick="sw('inv',document.querySelectorAll('.ni')[1])">
+    ⚠️ <span id="lowStockTxt"></span>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-lbl">📈 صافي الربح — آخر 7 أيام</div>
+    <canvas class="ch" id="cWeek" height="150"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕓 آخر الحركات</div>
+    <div id="recentTx"></div>
+  </div>
+</div>
+
+<!-- ══════ WAREHOUSE ══════ -->
+<div id="sec-inv" class="sec">
+  <div class="ptitle">📦 المستودع</div>
+  <div class="psub">كل بضاعتك مع سعر الشراء والبيع</div>
+
+  <button class="btn btn-gold mb10" onclick="openAddProduct()">➕ إضافة صنف جديد</button>
+
+  <div class="cat-grid" id="catGrid"></div>
+
+  <input type="text" class="search-inp" id="invSearch2" placeholder="🔍 ابحث في المستودع..." oninput="renderProds()">
+  <div class="filter-row">
+    <select class="fsel" id="fCat"><option value="">كل الفئات</option></select>
+    <select class="fsel" id="fSort" style="max-width:120px;">
+      <option value="name">الاسم</option>
+      <option value="qty-asc">الأقل كمية</option>
+      <option value="margin">الأعلى ربحاً</option>
+    </select>
+  </div>
+  <div class="plist" id="prodList"></div>
+</div>
+
+<!-- ══════ SALES ══════ -->
+<div id="sec-sale" class="sec">
+  <div class="ptitle">🧾 تسجيل بيع</div>
+  <div class="psub">اختر طريقة الإدخال المناسبة</div>
+
+  <div class="seg">
+    <button class="seg-btn active" id="seg-cart" onclick="setSaleMode('cart')">🛒 من المستودع</button>
+    <button class="seg-btn" id="seg-free" onclick="setSaleMode('free')">✍️ بيع حر</button>
+  </div>
+
+  <!-- CART MODE -->
+  <div id="saleCartMode">
+    <div class="card">
+      <input type="text" class="search-inp" id="saleSearch" placeholder="🔍 ابحث عن صنف لإضافته..." oninput="searchForSale(this.value)" autocomplete="off">
+      <div class="search-results" id="saleSearchRes"></div>
+      <div class="cart-rows" id="cartRows"></div>
+      <div id="cartEmpty" style="text-align:center;padding:16px;color:var(--mu);font-size:12px;">أضف أصنافاً من البحث أعلاه</div>
+      <div class="totals-bar" id="cartTotals" style="display:none;">
+        <div class="tb-col"><div class="tb-lbl">الإجمالي</div><div class="tb-val" style="color:var(--gold)" id="cartTotalVal">0 ₪</div></div>
+        <div class="tb-col"><div class="tb-lbl">الربح</div><div class="tb-val" style="color:var(--teal)" id="cartProfitVal">0 ₪</div></div>
+      </div>
+      <div class="fg"><label>ملاحظة (اسم الزبون...)</label><input type="text" id="cartNote" placeholder="اختياري"></div>
+      <button class="btn btn-gold" onclick="confirmCartSale()">✅ تأكيد البيع</button>
+    </div>
+  </div>
+
+  <!-- FREE MODE -->
+  <div id="saleFreeMode" style="display:none;">
+    <div class="freeform-note">✍️ سجّل أي بيعة بسرعة دون ربطها بالمستودع — مفيد لبيع سريع أو صنف غير مسجل</div>
+    <div class="card">
+      <div class="fg"><label>وصف البيعة</label><input type="text" id="freeDesc" placeholder="مثال: بيع جوال مستعمل + كفر"></div>
+      <div class="form-row">
+        <div class="fg"><label>المبلغ الكلي (₪)</label><input type="number" id="freeAmount" placeholder="0" oninput="calcFreeProfit()"></div>
+        <div class="fg"><label>التكلفة (اختياري)</label><input type="number" id="freeCost" placeholder="0" oninput="calcFreeProfit()"></div>
+      </div>
+      <div class="calc-box"><div class="calc-lbl">الربح التقديري</div><div class="calc-val" id="freeProfitVal">0 ₪</div></div>
+      <button class="btn btn-gold" onclick="confirmFreeSale()">✅ تأكيد البيع</button>
+    </div>
+  </div>
+
+  <div class="ptitle" style="font-size:15px;margin-top:18px;">📋 سجل المبيعات</div>
+  <div class="filter-row">
+    <select class="fsel" id="saleDayFilter" onchange="renderSalesLog()">
+      <option value="">كل الأيام</option>
+      <option value="today">اليوم فقط</option>
+      <option value="week">آخر 7 أيام</option>
+    </select>
+  </div>
+  <div id="salesLog"></div>
+</div>
+
+<!-- ══════ EXPENSES ══════ -->
+<div id="sec-exp" class="sec">
+  <div class="ptitle">💸 المصاريف اليومية</div>
+  <div class="psub">سجّل كل مصروف بسرعة</div>
+
+  <div class="card">
+    <div class="card-title">إضافة مصروف</div>
+    <div class="exp-cat-grid" id="expCatGrid"></div>
+    <div class="fg"><label>وصف المصروف</label><input type="text" id="expDesc" placeholder="مثال: فاتورة كهرباء"></div>
+    <div class="fg"><label>المبلغ (₪)</label><input type="number" id="expAmount" placeholder="0"></div>
+    <button class="btn btn-rose" onclick="confirmExpense()">✅ تسجيل المصروف</button>
+  </div>
+
+  <div class="ptitle" style="font-size:15px;margin-top:6px;">📋 سجل المصاريف</div>
+  <div class="filter-row">
+    <select class="fsel" id="expDayFilter" onchange="renderExpLog()">
+      <option value="">كل الأيام</option>
+      <option value="today">اليوم فقط</option>
+      <option value="week">آخر 7 أيام</option>
+    </select>
+  </div>
+  <div id="expLog"></div>
+</div>
+
+<!-- ══════ DAILY CLOSE / REPORT ══════ -->
+<div id="sec-day" class="sec">
+  <div class="ptitle">📅 إقفال اليوم</div>
+  <div class="psub">كل يوم بيومه — تقرير دقيق ومحفوظ</div>
+
+  <div class="day-nav">
+    <button class="day-btn" onclick="changeDay(-1)">‹</button>
+    <div>
+      <div class="day-label" id="dayLabel">اليوم</div>
+      <div class="day-sub" id="daySub"></div>
+    </div>
+    <button class="day-btn" onclick="changeDay(1)">›</button>
+  </div>
+
+  <div class="stat-row three">
+    <div class="stat gold"><div class="stat-lbl">مبيعات</div><div class="stat-val" id="d-sales">0</div></div>
+    <div class="stat rose"><div class="stat-lbl">مصاريف</div><div class="stat-val" id="d-exp">0</div></div>
+    <div class="stat teal"><div class="stat-lbl">الصافي</div><div class="stat-val" id="d-net">0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧾 مبيعات اليوم</div>
+    <div id="daySales"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💸 مصاريف اليوم</div>
+    <div id="dayExp"></div>
+  </div>
+
+  <div class="flex-gap mt8">
+    <button class="btn btn-ghost" onclick="printDayReport()">🖨️ طباعة تقرير اليوم</button>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- NAV -->
+<div class="nav">
+  <div class="ni active" onclick="sw('home',this)"><div class="ni-ico">🏠</div><div>الرئيسية</div></div>
+  <div class="ni" onclick="sw('inv',this)"><div class="ni-ico">📦</div><div>المستودع</div></div>
+  <div class="ni" onclick="sw('sale',this)"><div class="ni-ico">🧾</div><div>بيع</div></div>
+  <div class="ni" onclick="sw('exp',this)"><div class="ni-ico">💸</div><div>مصاريف</div></div>
+  <div class="ni" onclick="sw('day',this)"><div class="ni-ico">📅</div><div>إقفال اليوم</div></div>
+</div>
+</div>
+
+<!-- MODAL: PRODUCT -->
+<div class="mo" id="moProd">
+  <div class="md">
+    <div class="md-hdr">
+      <div class="md-title" id="moProdT">➕ إضافة صنف</div>
+      <button class="md-x" onclick="closeModal('moProd')">✕</button>
+    </div>
+    <div class="fg"><label>📂 الفئة</label>
+      <select id="pCat">
+        <option value="جوالات">📱 جوالات</option>
+        <option value="شواحن">🔌 شواحن</option>
+        <option value="وصلات">🔗 وصلات</option>
+        <option value="بور بانك">🔋 بور بانك</option>
+        <option value="كروت ميموري وفلاشات">💾 كروت ميموري وفلاشات</option>
+        <option value="كفرات">🛡️ كفرات</option>
+        <option value="سماعات">🎧 سماعات</option>
+        <option value="بطاريات">🪫 بطاريات</option>
+        <option value="قطع صيانة">🔧 قطع صيانة</option>
+        <option value="شرائح سيم">📡 شرائح سيم</option>
+        <option value="وحدات">📟 وحدات</option>
+        <option value="أخرى">🔹 أخرى</option>
+      </select>
+    </div>
+    <div class="fg"><label>📝 اسم الصنف</label><input type="text" id="pName" placeholder="مثال: شاحن ٢٠ واط ايفون"></div>
+    <div class="form-row">
+      <div class="fg"><label>💵 سعر الشراء (₪)</label><input type="number" id="pCost" placeholder="0" oninput="updateProdProfit()"></div>
+      <div class="fg"><label>💰 سعر البيع (₪)</label><input type="number" id="pSell" placeholder="0" oninput="updateProdProfit()"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>📦 الكمية الحالية</label><input type="number" id="pQty" placeholder="0"></div>
+      <div class="fg"><label>⚠️ حد التنبيه</label><input type="number" id="pMin" placeholder="5" value="5"></div>
+    </div>
+    <div class="calc-box"><div class="calc-lbl">الربح لكل قطعة</div><div class="calc-val" id="prodProfitVal">0 ₪</div></div>
+    <button class="btn btn-gold mt8" onclick="saveProduct()">💾 حفظ الصنف</button>
+    <input type="hidden" id="pId">
+  </div>
+</div>
+
+<!-- MODAL: BACKUP -->
+<div class="mo" id="moBackup">
+  <div class="md">
+    <div class="md-hdr">
+      <div class="md-title">💾 النسخ الاحتياطي</div>
+      <button class="md-x" onclick="closeModal('moBackup')">✕</button>
+    </div>
+    <button class="btn btn-gold mb10" onclick="exportJSON()">⬇️ تصدير كل البيانات</button>
+    <button class="btn btn-ghost mb10" onclick="document.getElementById('impFile').click()">⬆️ استيراد نسخة سابقة</button>
+    <button class="btn btn-ghost" onclick="if(confirm('مسح كل البيانات نهائياً؟ لا يمكن التراجع!'))resetAll()">🗑️ مسح كل البيانات</button>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJSON(this)">
+    <div style="font-size:10.5px;color:var(--mu);margin-top:12px;text-align:center;line-height:1.6;">
+      بياناتك محفوظة محلياً على جهازك فقط<br>احفظ نسخة احتياطية بانتظام لأمانك
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  محاسب المحل — Pure Offline, localStorage only
+// ════════════════════════════════════════════
+
+const CATS={
+  'جوالات':'📱','شواحن':'🔌','وصلات':'🔗','بور بانك':'🔋',
+  'كروت ميموري وفلاشات':'💾','كفرات':'🛡️','سماعات':'🎧',
+  'بطاريات':'🪫','قطع صيانة':'🔧','شرائح سيم':'📡','وحدات':'📟','أخرى':'🔹'
+};
+const EXP_CATS=[
+  {nm:'كهرباء',em:'💡'},{nm:'إيجار',em:'🏠'},{nm:'نقل',em:'🚗'},
+  {nm:'طعام',em:'🍽️'},{nm:'صيانة',em:'🔧'},{nm:'رواتب',em:'👤'},
+  {nm:'إنترنت',em:'📶'},{nm:'أخرى',em:'🔹'}
+];
+
+// ─── STORAGE ───────────────────────────────
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}
+function sv(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+let products = ld('acc_products',[]);
+let sales    = ld('acc_sales',[]);
+let expenses = ld('acc_expenses',[]);
+
+// ─── NAV ───────────────────────────────────
+let curSec='home';
+function sw(name,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  curSec=name;
+  if(name==='home')renderHome();
+  if(name==='inv'){fillCatFilter();renderCatGrid();renderProds();}
+  if(name==='sale'){renderSalesLog();}
+  if(name==='exp'){renderExpCatGrid();renderExpLog();}
+  if(name==='day'){renderDayView();}
+}
+
+function updateTodayStrip(){
+  const todayStr=new Date().toDateString();
+  const tSales=sales.filter(s=>new Date(s.date).toDateString()===todayStr).reduce((a,s)=>a+s.amount,0);
+  const tExp=expenses.filter(e=>new Date(e.date).toDateString()===todayStr).reduce((a,e)=>a+e.amount,0);
+  document.getElementById('ts-sales').textContent=fmtN(tSales);
+  document.getElementById('ts-exp').textContent=fmtN(tExp);
+  document.getElementById('ts-net').textContent=fmtN(tSales-tExp);
+}
+
+// ─── HOME ──────────────────────────────────
+function renderHome(){
+  updateTodayStrip();
+  const totalSales=sales.reduce((a,s)=>a+s.amount,0);
+  const totalProfit=sales.reduce((a,s)=>a+(s.profit||0),0);
+  const totalExp=expenses.reduce((a,e)=>a+e.amount,0);
+  const invVal=products.reduce((a,p)=>a+p.cost*p.qty,0);
+
+  document.getElementById('h-sales').textContent=fmtN(totalSales)+' ₪';
+  document.getElementById('h-profit').textContent=fmtN(totalProfit-totalExp)+' ₪';
+  document.getElementById('h-exp').textContent=fmtN(totalExp)+' ₪';
+  document.getElementById('h-inv').textContent=fmtN(invVal)+' ₪';
+
+  const low=products.filter(p=>p.qty>0&&p.qty<=(p.min||5));
+  const out=products.filter(p=>p.qty<=0);
+  const bar=document.getElementById('lowStockBar');
+  if(low.length||out.length){
+    bar.style.display='block';
+    let msg='';
+    if(out.length)msg+=`${out.length} صنف نفد`;
+    if(low.length)msg+=(msg?' و ':'')+`${low.length} صنف منخفض`;
+    document.getElementById('lowStockTxt').textContent=msg+' — اضغط للمراجعة';
+  } else bar.style.display='none';
+
+  drawWeekChart();
+  renderRecentTx();
+}
+
+function renderRecentTx(){
+  const all=[
+    ...sales.map(s=>({...s,kind:'sale'})),
+    ...expenses.map(e=>({...e,kind:'exp'}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+
+  const el=document.getElementById('recentTx');
+  if(!all.length){el.innerHTML='<div style="color:var(--mu);font-size:12px;text-align:center;padding:14px;">لا يوجد حركات بعد</div>';return;}
+  el.innerHTML=all.map(tx=>{
+    const d=new Date(tx.date);
+    const timeStr=d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+    if(tx.kind==='sale'){
+      return `<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(107,119,133,0.08);">
+        <span style="font-size:16px">🧾</span>
+        <span style="flex:1;font-size:12px;font-weight:700;">${tx.note||tx.desc||'بيعة'}</span>
+        <span style="font-size:10px;color:var(--mu)">${timeStr}</span>
+        <span style="font-weight:900;color:var(--gold);min-width:55px;text-align:left">${fmtN(tx.amount)} ₪</span>
+      </div>`;
+    } else {
+      return `<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(107,119,133,0.08);">
+        <span style="font-size:16px">${tx.em||'💸'}</span>
+        <span style="flex:1;font-size:12px;font-weight:700;">${tx.desc}</span>
+        <span style="font-size:10px;color:var(--mu)">${timeStr}</span>
+        <span style="font-weight:900;color:var(--rose);min-width:55px;text-align:left">-${fmtN(tx.amount)} ₪</span>
+      </div>`;
+    }
+  }).join('');
+}
+
+// ─── CANVAS CHART (pure JS) ─────────────────
+function drawWeekChart(){
+  const canvas=document.getElementById('cWeek');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const W=rect.width-30;const H=150;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+
+  const labels=[],data=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const dayStr=d.toDateString();
+    labels.push(['أحد','إثن','ثلا','أرب','خمس','جمع','سبت'][d.getDay()]);
+    const daySales=sales.filter(s=>new Date(s.date).toDateString()===dayStr).reduce((a,s)=>a+(s.profit||0),0);
+    const dayExp=expenses.filter(e=>new Date(e.date).toDateString()===dayStr).reduce((a,e)=>a+e.amount,0);
+    data.push(daySales-dayExp);
+  }
+
+  const pad={t:14,r:8,b:24,l:46};
+  const cW=W-pad.l-pad.r;const cH=H-pad.t-pad.b;
+  const maxAbs=Math.max(...data.map(Math.abs),1);
+  const zero=pad.t+cH/2;
+
+  ctx.strokeStyle='rgba(107,119,133,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,zero);ctx.lineTo(pad.l+cW,zero);ctx.stroke();
+  ctx.fillStyle='#6b7785';ctx.font='9px system-ui';ctx.textAlign='left';
+  ctx.fillText('0',2,zero+3);
+
+  const barW=Math.min(cW/data.length*0.5,32);
+  data.forEach((v,i)=>{
+    const gap=cW/data.length;
+    const x=pad.l+gap*i+gap/2-barW/2;
+    const bH=Math.abs(v)/maxAbs*(cH/2-6);
+    const y=v>=0?zero-bH:zero;
+    const r=3;
+    ctx.fillStyle=v>=0?'#5eead4':'#fb7185';
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+barW-r,y);ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);
+    ctx.lineTo(x+barW,y+bH-r);ctx.quadraticCurveTo(x+barW,y+bH,x+barW-r,y+bH);
+    ctx.lineTo(x+r,y+bH);ctx.quadraticCurveTo(x,y+bH,x,y+bH-r);
+    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fill();
+
+    ctx.fillStyle='#6b7785';ctx.font='10px system-ui';ctx.textAlign='center';
+    ctx.fillText(labels[i],pad.l+gap*i+gap/2,H-6);
+  });
+}
+
+// ─── WAREHOUSE / PRODUCTS ───────────────────
+function fillCatFilter(){
+  const sel=document.getElementById('fCat');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">كل الفئات</option>'+
+    Object.keys(CATS).map(c=>`<option value="${c}"${cur===c?' selected':''}>${CATS[c]} ${c}</option>`).join('');
+}
+
+function renderCatGrid(){
+  const cd={};
+  products.forEach(p=>{
+    if(!cd[p.cat])cd[p.cat]={count:0};
+    cd[p.cat].count+=p.qty;
+  });
+  document.getElementById('catGrid').innerHTML=Object.keys(CATS).map(cat=>{
+    const d=cd[cat]||{count:0};
+    return `<div class="cat-card" onclick="document.getElementById('fCat').value='${cat}';renderProds();document.getElementById('prodList').scrollIntoView({behavior:'smooth'});">
+      <span class="cat-em">${CATS[cat]}</span>
+      <div class="cat-nm">${cat}</div>
+      <div class="cat-ct">${d.count} قطعة</div>
+    </div>`;
+  }).join('');
+}
+
+function renderProds(){
+  const q=(document.getElementById('invSearch2').value||'').trim();
+  const fcat=document.getElementById('fCat').value;
+  const fsort=document.getElementById('fSort').value;
+  let list=[...products];
+  if(fcat)list=list.filter(p=>p.cat===fcat);
+  if(q)list=list.filter(p=>p.name.includes(q));
+  if(fsort==='qty-asc')list.sort((a,b)=>a.qty-b.qty);
+  else if(fsort==='margin')list.sort((a,b)=>(b.sell-b.cost)-(a.sell-a.cost));
+  else list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+
+  const el=document.getElementById('prodList');
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-ico">📦</div><div class="empty-txt">لا يوجد أصناف</div></div>`;return;}
+  el.innerHTML=list.map(p=>{
+    const min=p.min||5;
+    const qc=p.qty<=0?'out':p.qty<=min?'low':'ok';
+    const profit=p.sell-p.cost;
+    const margin=p.cost>0?Math.round(profit/p.cost*100):0;
+    return `<div class="pitem">
+      <div class="pitem-em">${CATS[p.cat]||'🔹'}</div>
+      <div class="pitem-info">
+        <div class="pitem-nm">${p.name}</div>
+        <div class="pitem-cat">${p.cat}</div>
+        <div class="pitem-qty ${qc}">${p.qty<=0?'نفد':p.qty+' قطعة'}</div>
+      </div>
+      <div class="pitem-prices">
+        <div class="pitem-cost">شراء ${fmtN(p.cost)} ₪</div>
+        <div class="pitem-sell">${fmtN(p.sell)} ₪</div>
+        <div class="pitem-margin">ربح ${fmtN(profit)} (${margin}%)</div>
+      </div>
+      <div class="pitem-acts">
+        <button class="ab ab-e" onclick="editProduct('${p.id}')">✏️</button>
+        <button class="ab ab-d" onclick="deleteProduct('${p.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAddProduct(){
+  document.getElementById('moProdT').textContent='➕ إضافة صنف جديد';
+  document.getElementById('pId').value='';
+  document.getElementById('pCat').value='جوالات';
+  document.getElementById('pName').value='';
+  document.getElementById('pCost').value='';
+  document.getElementById('pSell').value='';
+  document.getElementById('pQty').value='';
+  document.getElementById('pMin').value='5';
+  document.getElementById('prodProfitVal').textContent='0 ₪';
+  openModal('moProd');
+}
+
+function editProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('moProdT').textContent='✏️ تعديل الصنف';
+  document.getElementById('pId').value=p.id;
+  document.getElementById('pCat').value=p.cat;
+  document.getElementById('pName').value=p.name;
+  document.getElementById('pCost').value=p.cost;
+  document.getElementById('pSell').value=p.sell;
+  document.getElementById('pQty').value=p.qty;
+  document.getElementById('pMin').value=p.min||5;
+  updateProdProfit();
+  openModal('moProd');
+}
+
+function updateProdProfit(){
+  const c=parseFloat(document.getElementById('pCost').value)||0;
+  const s=parseFloat(document.getElementById('pSell').value)||0;
+  document.getElementById('prodProfitVal').textContent=fmtN(s-c)+' ₪';
+}
+
+function saveProduct(){
+  const name=document.getElementById('pName').value.trim();
+  if(!name){toast('❌ أدخل اسم الصنف','err');return;}
+  const cat=document.getElementById('pCat').value;
+  const cost=parseFloat(document.getElementById('pCost').value)||0;
+  const sell=parseFloat(document.getElementById('pSell').value)||0;
+  const qty=parseInt(document.getElementById('pQty').value)||0;
+  const min=parseInt(document.getElementById('pMin').value)||5;
+  const id=document.getElementById('pId').value;
+  if(id){
+    const i=products.findIndex(x=>x.id===id);
+    if(i>-1)products[i]={...products[i],name,cat,cost,sell,qty,min};
+  } else {
+    products.push({id:uid(),name,cat,cost,sell,qty,min});
+  }
+  sv('acc_products',products);
+  closeModal('moProd');
+  renderCatGrid();renderProds();renderHome();
+  toast('✅ تم حفظ الصنف');
+}
+
+function deleteProduct(id){
+  if(!confirm('حذف هذا الصنف نهائياً؟'))return;
+  products=products.filter(p=>p.id!==id);
+  sv('acc_products',products);
+  renderCatGrid();renderProds();renderHome();
+  toast('🗑️ تم الحذف');
+}
+
+// ─── SALES — CART MODE ───────────────────────
+let cartItems=[];
+function setSaleMode(mode){
+  document.getElementById('seg-cart').classList.toggle('active',mode==='cart');
+  document.getElementById('seg-free').classList.toggle('active',mode==='free');
+  document.getElementById('saleCartMode').style.display=mode==='cart'?'block':'none';
+  document.getElementById('saleFreeMode').style.display=mode==='free'?'block':'none';
+}
+
+function searchForSale(q){
+  const res=document.getElementById('saleSearchRes');
+  if(!q.trim()){res.style.display='none';return;}
+  const matches=products.filter(p=>p.qty>0&&(p.name.includes(q)||p.cat.includes(q))).slice(0,8);
+  if(!matches.length){res.style.display='none';return;}
+  res.style.display='block';
+  res.innerHTML=matches.map(p=>`
+    <div class="sr-item" onclick="addToCart('${p.id}')">
+      <div class="sr-em">${CATS[p.cat]||'🔹'}</div>
+      <div class="sr-info"><div class="sr-nm">${p.name}</div><div class="sr-meta">${p.cat} · متاح ${p.qty}</div></div>
+      <div class="sr-price">${fmtN(p.sell)} ₪</div>
+    </div>`).join('');
+}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const ex=cartItems.find(c=>c.prodId===id);
+  if(ex){ex.qty++;}
+  else cartItems.push({prodId:p.id,name:p.name,cat:p.cat,em:CATS[p.cat]||'🔹',cost:p.cost,sell:p.sell,qty:1});
+  document.getElementById('saleSearch').value='';
+  document.getElementById('saleSearchRes').style.display='none';
+  renderCart();
+}
+
+function renderCart(){
+  const rows=document.getElementById('cartRows');
+  const empty=document.getElementById('cartEmpty');
+  const totals=document.getElementById('cartTotals');
+  if(!cartItems.length){rows.innerHTML='';empty.style.display='block';totals.style.display='none';return;}
+  empty.style.display='none';totals.style.display='flex';
+  rows.innerHTML=cartItems.map((it,i)=>{
+    const rowTotal=it.qty*it.sell;
+    const rowProfit=(it.sell-it.cost)*it.qty;
+    return `<div class="cart-row">
+      <div class="cr-top"><span class="cr-em">${it.em}</span><span class="cr-nm">${it.name}</span><button class="cr-del" onclick="removeCartItem(${i})">✕</button></div>
+      <div class="cr-nums">
+        <div class="cr-field"><label>الكمية</label><input type="number" value="${it.qty}" min="1" onchange="updateCartItem(${i},'qty',this.value)"></div>
+        <div class="cr-field"><label>سعر البيع</label><input type="number" value="${it.sell}" onchange="updateCartItem(${i},'sell',this.value)"></div>
+        <div class="cr-field"><label>الإجمالي</label><input type="text" value="${fmtN(rowTotal)}" readonly style="color:var(--gold)"></div>
+      </div>
+      <div class="cr-profit">ربح: ${fmtN(rowProfit)} ₪</div>
+    </div>`;
+  }).join('');
+  updateCartTotals();
+}
+
+function updateCartItem(i,field,val){
+  if(field==='qty')cartItems[i].qty=Math.max(1,parseInt(val)||1);
+  if(field==='sell')cartItems[i].sell=parseFloat(val)||0;
+  renderCart();
+}
+
+function removeCartItem(i){cartItems.splice(i,1);renderCart();}
+
+function updateCartTotals(){
+  const total=cartItems.reduce((a,it)=>a+it.qty*it.sell,0);
+  const profit=cartItems.reduce((a,it)=>a+(it.sell-it.cost)*it.qty,0);
+  document.getElementById('cartTotalVal').textContent=fmtN(total)+' ₪';
+  document.getElementById('cartProfitVal').textContent=fmtN(profit)+' ₪';
+}
+
+function confirmCartSale(){
+  if(!cartItems.length){toast('❌ السلة فارغة','err');return;}
+  for(const it of cartItems){
+    const p=products.find(x=>x.id===it.prodId);
+    if(!p||it.qty>p.qty){toast(`❌ الكمية غير متاحة: ${it.name}`,'err');return;}
+  }
+  cartItems.forEach(it=>{
+    const p=products.find(x=>x.id===it.prodId);
+    if(p)p.qty-=it.qty;
+  });
+  const total=cartItems.reduce((a,it)=>a+it.qty*it.sell,0);
+  const profit=cartItems.reduce((a,it)=>a+(it.sell-it.cost)*it.qty,0);
+  const note=document.getElementById('cartNote').value.trim();
+  sales.push({
+    id:uid(),mode:'cart',
+    items:JSON.parse(JSON.stringify(cartItems)),
+    amount:total,profit,note,
+    date:new Date().toISOString()
+  });
+  sv('acc_sales',sales);sv('acc_products',products);
+  cartItems=[];
+  document.getElementById('cartNote').value='';
+  renderCart();renderSalesLog();renderHome();
+  toast(`✅ تم تسجيل البيع | ربح: ${fmtN(profit)} ₪`);
+}
+
+// ─── SALES — FREE MODE ───────────────────────
+function calcFreeProfit(){
+  const a=parseFloat(document.getElementById('freeAmount').value)||0;
+  const c=parseFloat(document.getElementById('freeCost').value)||0;
+  document.getElementById('freeProfitVal').textContent=fmtN(a-c)+' ₪';
+}
+
+function confirmFreeSale(){
+  const desc=document.getElementById('freeDesc').value.trim();
+  const amount=parseFloat(document.getElementById('freeAmount').value)||0;
+  const cost=parseFloat(document.getElementById('freeCost').value)||0;
+  if(!desc){toast('❌ أدخل وصف البيعة','err');return;}
+  if(amount<=0){toast('❌ أدخل المبلغ','err');return;}
+  sales.push({
+    id:uid(),mode:'free',
+    desc,amount,profit:amount-cost,cost,
+    date:new Date().toISOString()
+  });
+  sv('acc_sales',sales);
+  document.getElementById('freeDesc').value='';
+  document.getElementById('freeAmount').value='';
+  document.getElementById('freeCost').value='';
+  document.getElementById('freeProfitVal').textContent='0 ₪';
+  renderSalesLog();renderHome();
+  toast(`✅ تم تسجيل البيع | ربح: ${fmtN(amount-cost)} ₪`);
+}
+
+function renderSalesLog(){
+  const filter=document.getElementById('saleDayFilter').value;
+  let list=[...sales];
+  const now=new Date();
+  if(filter==='today')list=list.filter(s=>new Date(s.date).toDateString()===now.toDateString());
+  else if(filter==='week'){const wk=new Date();wk.setDate(wk.getDate()-7);list=list.filter(s=>new Date(s.date)>=wk);}
+  list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const el=document.getElementById('salesLog');
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-ico">🧾</div><div class="empty-txt">لا يوجد مبيعات</div></div>`;return;}
+  el.innerHTML=list.map(s=>{
+    const d=new Date(s.date);
+    const dateStr=d.toLocaleDateString('ar-SA')+' '+d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+    const title=s.mode==='cart'?(s.note||`فاتورة (${s.items.length} صنف)`):s.desc;
+    return `<div class="tx-card">
+      <div class="tx-hdr" onclick="toggleTx('sb-${s.id}','sa-${s.id}')">
+        <div class="tx-ico sale">🧾</div>
+        <div class="tx-info"><div class="tx-note">${title}</div><div class="tx-date">${dateStr}</div></div>
+        <div class="tx-amt"><div class="tx-val sale">${fmtN(s.amount)} ₪</div><div class="tx-sub">ربح ${fmtN(s.profit||0)} ₪</div></div>
+        <div class="tx-arrow" id="sa-${s.id}">▼</div>
+      </div>
+      <div class="tx-body" id="sb-${s.id}">
+        ${s.mode==='cart'?s.items.map(it=>`<div class="tx-item"><span>${it.em}</span><span style="flex:1">${it.name}</span><span style="color:var(--mu)">×${it.qty}</span><span style="color:var(--gold)">${fmtN(it.qty*it.sell)} ₪</span></div>`).join(''):
+        `<div class="tx-item"><span style="flex:1">التكلفة المقدّرة</span><span>${fmtN(s.cost||0)} ₪</span></div>`}
+        <button class="ab ab-d mt8" style="width:100%;padding:7px;" onclick="deleteSale('${s.id}')">🗑️ حذف وإعادة المخزون</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTx(bid,aid){
+  document.getElementById(bid).classList.toggle('open');
+  document.getElementById(aid).classList.toggle('open');
+}
+
+function deleteSale(id){
+  if(!confirm('حذف هذه البيعة؟'))return;
+  const s=sales.find(x=>x.id===id);
+  if(s&&s.mode==='cart'){
+    s.items.forEach(it=>{const p=products.find(x=>x.id===it.prodId);if(p)p.qty+=it.qty;});
+    sv('acc_products',products);
+  }
+  sales=sales.filter(x=>x.id!==id);
+  sv('acc_sales',sales);
+  renderSalesLog();renderHome();
+  toast('🗑️ تم حذف البيعة');
+}
+
+// ─── EXPENSES ────────────────────────────────
+let selExpCat=EXP_CATS[0];
+function renderExpCatGrid(){
+  document.getElementById('expCatGrid').innerHTML=EXP_CATS.map(c=>`
+    <div class="exp-cat ${c.nm===selExpCat.nm?'sel':''}" onclick="selectExpCat('${c.nm}')">
+      <span class="exp-cat-em">${c.em}</span><div class="exp-cat-nm">${c.nm}</div>
+    </div>`).join('');
+}
+function selectExpCat(nm){
+  selExpCat=EXP_CATS.find(c=>c.nm===nm)||EXP_CATS[0];
+  renderExpCatGrid();
+}
+
+function confirmExpense(){
+  const desc=document.getElementById('expDesc').value.trim();
+  const amount=parseFloat(document.getElementById('expAmount').value)||0;
+  if(!desc){toast('❌ أدخل وصف المصروف','err');return;}
+  if(amount<=0){toast('❌ أدخل المبلغ','err');return;}
+  expenses.push({id:uid(),desc,amount,cat:selExpCat.nm,em:selExpCat.em,date:new Date().toISOString()});
+  sv('acc_expenses',expenses);
+  document.getElementById('expDesc').value='';
+  document.getElementById('expAmount').value='';
+  renderExpLog();renderHome();
+  toast('✅ تم تسجيل المصروف');
+}
+
+function renderExpLog(){
+  const filter=document.getElementById('expDayFilter').value;
+  let list=[...expenses];
+  const now=new Date();
+  if(filter==='today')list=list.filter(e=>new Date(e.date).toDateString()===now.toDateString());
+  else if(filter==='week'){const wk=new Date();wk.setDate(wk.getDate()-7);list=list.filter(e=>new Date(e.date)>=wk);}
+  list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const el=document.getElementById('expLog');
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-ico">💸</div><div class="empty-txt">لا يوجد مصاريف</div></div>`;return;}
+  el.innerHTML=list.map(e=>{
+    const d=new Date(e.date);
+    const dateStr=d.toLocaleDateString('ar-SA')+' '+d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="tx-card">
+      <div class="tx-hdr" style="cursor:default;">
+        <div class="tx-ico exp">${e.em}</div>
+        <div class="tx-info"><div class="tx-note">${e.desc}</div><div class="tx-date">${e.cat} · ${dateStr}</div></div>
+        <div class="tx-amt"><div class="tx-val exp">-${fmtN(e.amount)} ₪</div></div>
+        <button class="ab ab-d" onclick="deleteExpense('${e.id}')" style="margin-right:4px;">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteExpense(id){
+  if(!confirm('حذف هذا المصروف؟'))return;
+  expenses=expenses.filter(e=>e.id!==id);
+  sv('acc_expenses',expenses);
+  renderExpLog();renderHome();
+  toast('🗑️ تم الحذف');
+}
+
+// ─── DAILY CLOSE VIEW ────────────────────────
+let viewDate=new Date();
+function changeDay(delta){
+  viewDate.setDate(viewDate.getDate()+delta);
+  renderDayView();
+}
+
+function renderDayView(){
+  const dayStr=viewDate.toDateString();
+  const isToday=dayStr===new Date().toDateString();
+  document.getElementById('dayLabel').textContent=isToday?'اليوم':viewDate.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('daySub').textContent=viewDate.toLocaleDateString('ar-SA');
+
+  const daySales=sales.filter(s=>new Date(s.date).toDateString()===dayStr);
+  const dayExpenses=expenses.filter(e=>new Date(e.date).toDateString()===dayStr);
+  const totalSales=daySales.reduce((a,s)=>a+s.amount,0);
+  const totalExp=dayExpenses.reduce((a,e)=>a+e.amount,0);
+  const totalProfit=daySales.reduce((a,s)=>a+(s.profit||0),0);
+
+  document.getElementById('d-sales').textContent=fmtN(totalSales)+' ₪';
+  document.getElementById('d-exp').textContent=fmtN(totalExp)+' ₪';
+  document.getElementById('d-net').textContent=fmtN(totalProfit-totalExp)+' ₪';
+
+  const sEl=document.getElementById('daySales');
+  sEl.innerHTML=!daySales.length?'<div style="color:var(--mu);font-size:12px;text-align:center;padding:10px;">لا يوجد مبيعات</div>':
+    daySales.map(s=>{
+      const title=s.mode==='cart'?(s.note||`فاتورة (${s.items.length} صنف)`):s.desc;
+      return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(107,119,133,0.08);font-size:12px;">
+        <span>${title}</span><span style="color:var(--gold);font-weight:800">${fmtN(s.amount)} ₪</span>
+      </div>`;
+    }).join('');
+
+  const eEl=document.getElementById('dayExp');
+  eEl.innerHTML=!dayExpenses.length?'<div style="color:var(--mu);font-size:12px;text-align:center;padding:10px;">لا يوجد مصاريف</div>':
+    dayExpenses.map(e=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(107,119,133,0.08);font-size:12px;">
+      <span>${e.em} ${e.desc}</span><span style="color:var(--rose);font-weight:800">-${fmtN(e.amount)} ₪</span>
+    </div>`).join('');
+}
+
+function printDayReport(){
+  const dayStr=viewDate.toDateString();
+  const daySales=sales.filter(s=>new Date(s.date).toDateString()===dayStr);
+  const dayExpenses=expenses.filter(e=>new Date(e.date).toDateString()===dayStr);
+  const totalSales=daySales.reduce((a,s)=>a+s.amount,0);
+  const totalExp=dayExpenses.reduce((a,e)=>a+e.amount,0);
+  const totalProfit=daySales.reduce((a,s)=>a+(s.profit||0),0);
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير اليوم</title>
+  <style>body{font-family:system-ui,Arial;padding:22px;max-width:600px;margin:auto;color:#000;}h2{text-align:center;border-bottom:2px solid #c9851a;padding-bottom:8px;color:#c9851a;}
+  .sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0;}
+  .box{border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center;}
+  .box-l{font-size:10px;color:#666;}.box-v{font-size:17px;font-weight:bold;}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;}
+  th{background:#fef3e2;padding:7px;border:1px solid #fde4bc;}td{padding:7px;border:1px solid #e5e7eb;}
+  @media print{button{display:none}}</style></head><body>
+  <h2>📅 تقرير يوم — محاسب المحل</h2>
+  <p style="text-align:center;color:#666;font-size:12px">${viewDate.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+  <div class="sum">
+    <div class="box"><div class="box-l">المبيعات</div><div class="box-v" style="color:#c9851a">${fmtN(totalSales)} ₪</div></div>
+    <div class="box"><div class="box-l">المصاريف</div><div class="box-v" style="color:#e11d48">${fmtN(totalExp)} ₪</div></div>
+    <div class="box"><div class="box-l">الصافي</div><div class="box-v" style="color:#14b8a6">${fmtN(totalProfit-totalExp)} ₪</div></div>
+  </div>
+  <h3>🧾 المبيعات</h3>
+  <table><tr><th>الوصف</th><th>المبلغ</th></tr>
+  ${daySales.map(s=>`<tr><td>${s.mode==='cart'?(s.note||'فاتورة'):s.desc}</td><td>${fmtN(s.amount)} ₪</td></tr>`).join('')||'<tr><td colspan=2 style="text-align:center;color:#999">لا يوجد</td></tr>'}
+  </table>
+  <h3>💸 المصاريف</h3>
+  <table><tr><th>الوصف</th><th>الفئة</th><th>المبلغ</th></tr>
+  ${dayExpenses.map(e=>`<tr><td>${e.desc}</td><td>${e.cat}</td><td>${fmtN(e.amount)} ₪</td></tr>`).join('')||'<tr><td colspan=3 style="text-align:center;color:#999">لا يوجد</td></tr>'}
+  </table>
+  <button onclick="window.print()" style="padding:11px 26px;background:#c9851a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;">🖨️ طباعة</button>
+  </body></html>`);
+  w.document.close();
+}
+
+// ─── BACKUP ──────────────────────────────────
+function exportJSON(){
+  const data={products,sales,expenses,exportDate:new Date().toISOString(),v:'1.0'};
+  dl(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`محاسب-المحل-${today()}.json`);
+  toast('✅ تم تصدير النسخة الاحتياطية');
+}
+function importJSON(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.products)products=d.products;
+      if(d.sales)sales=d.sales;
+      if(d.expenses)expenses=d.expenses;
+      sv('acc_products',products);sv('acc_sales',sales);sv('acc_expenses',expenses);
+      closeModal('moBackup');renderHome();
+      toast('✅ تم استيراد البيانات');
+    }catch{toast('❌ ملف غير صالح','err');}
+  };
+  r.readAsText(f);inp.value='';
+}
+function resetAll(){
+  ['acc_products','acc_sales','acc_expenses'].forEach(k=>localStorage.removeItem(k));
+  products=[];sales=[];expenses=[];
+  closeModal('moBackup');renderHome();
+  toast('🗑️ تم مسح كل البيانات');
+}
+
+// ─── UTILS ───────────────────────────────────
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function today(){return new Date().toLocaleDateString('ar-SA').replace(/\//g,'-');}
+function fmtN(n){return (Math.round((n||0)*100)/100).toLocaleString('ar-SA');}
+function dl(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');}));
+
+function toast(msg,type='ok'){
+  const t=document.createElement('div');
+  t.className='toast '+(type==='err'?'terr':'tok');
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+window.addEventListener('resize',()=>{if(curSec==='home')drawWeekChart();});
+
+// ─── INIT ────────────────────────────────────
+selExpCat=EXP_CATS[0];
+renderHome();
+</script>
+</body>
+</html>
